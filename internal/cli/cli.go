@@ -6,14 +6,16 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"runtime/debug"
 	"strings"
 	"time"
 
 	"github.com/sriharifortitude/certwarden/internal/certs"
 )
 
-// Version is set at build time; "dev" otherwise.
-var Version = "0.1.0"
+// Version is set when linking a release; otherwise versionString reports the version Go
+// recorded for the module.
+var Version = "dev"
 
 const usage = `certwarden: audit X.509 certificates and the chains in certificate files, offline.
 
@@ -66,7 +68,7 @@ func Run(args []string, stdout, stderr io.Writer, now func() time.Time) int {
 		fmt.Fprint(stdout, usage)
 		return 0
 	case *version:
-		fmt.Fprintf(stdout, "certwarden %s\n", Version)
+		fmt.Fprintf(stdout, "certwarden %s\n", versionString())
 		return 0
 	case len(paths) == 0:
 		fmt.Fprint(stderr, usage)
@@ -165,4 +167,17 @@ func plural(n int, noun string) string {
 		return fmt.Sprintf("1 %s", noun)
 	}
 	return fmt.Sprintf("%d %ss", n, noun)
+}
+
+// versionString is the version set when linking, or else the one Go recorded for the module
+// the binary was built from: "v0.1.2" for go install ...@v0.1.2, or one made from the
+// repository's history for a local build.
+func versionString() string {
+	if Version != "dev" {
+		return Version
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+		return bi.Main.Version
+	}
+	return Version
 }
