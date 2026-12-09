@@ -1,4 +1,7 @@
 allow:
   - fingerprint: ad781c5374b4fb57a3936bbcc66e25545071802fee7f84daadafff60961f3dc2
     reason: >-
-      internal/certs/certs_test.go:783: A fuzz seed that is only the PEM header line "-----BEGIN PRIVATE KEY-----", with no key material, to check that the parser survives a private key block. Not a key.
+      internal/certs/certs_test.go:783: A fuzz seed that is only the PEM header line of a PKCS#8 private key, with no key material, to check that the parser survives a private key block. Not a key.
+  - fingerprint: 6e1e635c5908f59fd0b05f9d056ccacc2c0c054c179834168b162fc72b9ae237
+    reason: >-
+      credsweep-allowlist.yaml: commit e59d14c quoted that header line in the reason above. Not a key.
